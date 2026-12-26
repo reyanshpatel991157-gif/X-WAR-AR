@@ -23,7 +23,7 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - uses: android-actions/setup-android@v3
+      - uses: android-actions/setup-android@v4
 
       - name: Build APK
         run: |
@@ -31,7 +31,7 @@ jobs:
           cd project/X_WAR_AR
           gradle assembleDebug --no-daemon --max-workers=1
 
-      - uses: actions/upload-artifact@v4
+      - uses: android-actions/setup-android@v4
         with:
           name: X-WAR-AR-APK
           path: project/X_WAR_AR/app/build/outputs/apk/debug/*.apk
