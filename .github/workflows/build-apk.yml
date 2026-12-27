@@ -1,3 +1,4 @@
+
 name: Build X WAR AR APK
 
 on:
@@ -8,22 +9,26 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
       - name: Extract Game
         run: |
           unzip -o X_WAR_AR_GitHub_APK_Ready.zip -d project
 
-      - uses: actions/setup-java@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - uses: android-actions/setup-android@v4
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Build APK
         run: |
@@ -31,7 +36,8 @@ jobs:
           cd project/X_WAR_AR
           gradle assembleDebug --no-daemon --max-workers=1
 
-      - uses: android-actions/setup-android@v4
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
           name: X-WAR-AR-APK
           path: project/X_WAR_AR/app/build/outputs/apk/debug/*.apk
