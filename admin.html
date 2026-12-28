@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="hi-Latn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>X War AR admin</title><meta name="robots" content="noindex">
+<style>body{font:16px system-ui;background:#0b1430;color:#eef6ff;margin:0;padding:16px}input,button{font:inherit;padding:10px;margin:4px 0;width:100%;max-width:360px;box-sizing:border-box;display:block}li{margin:8px 0;overflow-wrap:anywhere}</style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="config.js"></script></head><body>
+<h1>Players</h1>
+<form id="f"><input id="e" type="email" placeholder="Aapki email" required><input id="p" type="password" placeholder="Password" required><button>Login</button></form>
+<p id="m"></p><ul id="l"></ul>
+<script>
+/* a separate app name keeps this login apart from the game's anonymous one */
+const app = firebase.initializeApp(window.FIREBASE_CONFIG, 'admin'), m = document.getElementById('m');
+const when = n => Number.isFinite(n) ? new Date(n).toLocaleString('en-IN') : '?';
+document.getElementById('f').onsubmit = async ev => {
+  ev.preventDefault(); m.textContent = 'Load ho raha hai...';
+  try {
+    await app.auth().signInWithEmailAndPassword(document.getElementById('e').value, document.getElementById('p').value);
+    const snap = await app.firestore().collection('devices').get();
+    const rows = snap.docs.flatMap(d => Object.values(d.data().phones || {})).sort((a, b) => (b.last || 0) - (a.last || 0));
+    m.textContent = 'Kul ' + rows.length + ' phone';
+    document.getElementById('l').replaceChildren(...rows.map(r => { const li = document.createElement('li');
+      li.textContent = `${r.name} · ${r.phone} · ${r.matches} match, ${r.wins} jeet · aakhri ${when(r.last)} · pehli ${when(r.first)}`; return li; }));
+  } catch (e) { m.textContent = 'Nahi khula: ' + e.code; }
+};
+</script></body></html>

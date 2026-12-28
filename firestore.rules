@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owner() { return request.auth != null && request.auth.uid == 'APNA_ADMIN_UID'; }
+    match /devices/{uid} {
+      allow get: if owner() || (request.auth != null && request.auth.uid == uid);
+      allow list: if owner();
+      allow create, update: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
